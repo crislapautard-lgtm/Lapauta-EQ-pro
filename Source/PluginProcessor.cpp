@@ -155,6 +155,22 @@ LaPautaEQProAudioProcessor::createParameterLayout()
     }
 
     layout.add(std::make_unique<juce::AudioParameterFloat>(
+        "HARMONIC", "Harmonic Amount",
+        juce::NormalisableRange<float>(0.0f, 100.0f, 0.1f), 0.0f));
+
+    layout.add(std::make_unique<juce::AudioParameterFloat>(
+        "WARMTH", "Even Harmonics / Warmth",
+        juce::NormalisableRange<float>(0.0f, 100.0f, 0.1f), 35.0f));
+
+    layout.add(std::make_unique<juce::AudioParameterFloat>(
+        "EDGE", "Odd Harmonics / Edge",
+        juce::NormalisableRange<float>(0.0f, 100.0f, 0.1f), 25.0f));
+
+    layout.add(std::make_unique<juce::AudioParameterFloat>(
+        "HARMONIC_MIX", "Harmonic Dry Wet",
+        juce::NormalisableRange<float>(0.0f, 100.0f, 0.1f), 100.0f));
+
+    layout.add(std::make_unique<juce::AudioParameterFloat>(
         "OUTPUT",
         "Output",
         juce::NormalisableRange<float>(-24.0f, 12.0f, 0.1f),
@@ -309,9 +325,39 @@ void LaPautaEQProAudioProcessor::processBlock(
         }
     }
 
+    // Parallel harmonic colour stage. Zero amount is fully transparent.
+    const float amount = parameters.getRawParameterValue("HARMONIC")->load() * 0.01f;
+    const float warmth = parameters.getRawParameterValue("WARMTH")->load() * 0.01f;
+    const float edge = parameters.getRawParameterValue("EDGE")->load() * 0.01f;
+    const float wet = parameters.getRawParameterValue("HARMONIC_MIX")->load() * 0.01f;
+    if (amount > 0.0001f && wet > 0.0001f)
+    {
+        const float drive = 1.0f + amount * 5.0f;
+        const float bias = warmth * 0.65f;
+        const float biasCurve = std::tanh(bias);
+        const float biasSlope = juce::jmax(0.1f, 1.0f - biasCurve * biasCurve);
+        const float oddNorm = juce::jmax(0.0001f, std::tanh(drive));
+        const float blend = amount * wet;
+        for (int channel = 0; channel < channels; ++channel)
+        {
+            auto* data = buffer.getWritePointer(channel);
+            for (int sample = 0; sample < samples; ++sample)
+            {
+                const float dry = data[sample];
+                const float odd = std::tanh(dry * drive) / oddNorm;
+                const float even = juce::jlimit(-1.5f, 1.5f,
+                    (std::tanh(dry * drive + bias) - biasCurve) / biasSlope);
+                const float coloured = odd * (1.0f - warmth * 0.45f)
+                    + even * (warmth * 0.45f);
+                const float harmonic = dry * (1.0f - edge * 0.35f)
+                    + coloured * (edge * 0.35f + warmth * 0.25f);
+                data[sample] = dry + (harmonic - dry) * blend;
+            }
+        }
+    }
+
     const float outputGain = juce::Decibels::decibelsToGain(
         parameters.getRawParameterValue("OUTPUT")->load());
-
     buffer.applyGain(outputGain);
 
     // FFT en tiempo real.
