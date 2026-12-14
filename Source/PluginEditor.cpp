@@ -505,8 +505,9 @@ LaPautaEQProAudioProcessorEditor::LaPautaEQProAudioProcessorEditor(
       audioProcessor(processor),
       graph(processor, *this)
 {
-    setSize(900, 550);
-    setResizable(false, false);
+    setSize(1040, 730);
+    setResizable(true, true);
+    setResizeLimits(820, 650, 1800, 1200);
 
     titleLabel.setText("LA PAUTA EQ PRO", juce::dontSendNotification);
     titleLabel.setFont(
@@ -543,7 +544,7 @@ LaPautaEQProAudioProcessorEditor::LaPautaEQProAudioProcessorEditor(
     styleSlider(frequencySlider);
     styleSlider(gainSlider);
     styleSlider(qSlider);
-    styleSlider(outputSlider);
+    styleSlider(outputSlider);\n    styleSlider(harmonicSlider);\n    styleSlider(warmthSlider);\n    styleSlider(edgeSlider);\n    styleSlider(harmonicMixSlider);
 
     frequencySlider.setRange(20.0, 20000.0, 1.0);
     frequencySlider.setSkewFactorFromMidPoint(1000.0);
@@ -559,12 +560,12 @@ LaPautaEQProAudioProcessorEditor::LaPautaEQProAudioProcessorEditor(
 
     outputSlider.setRange(-24.0, 12.0, 0.1);
     outputSlider.setNumDecimalPlacesToDisplay(1);
-    outputSlider.setTextValueSuffix(" dB");
+    outputSlider.setTextValueSuffix(" dB");\n    harmonicSlider.setRange(0.0, 100.0, 0.1);\n    harmonicSlider.setTextValueSuffix(" %");\n    warmthSlider.setRange(0.0, 100.0, 0.1);\n    warmthSlider.setTextValueSuffix(" %");\n    edgeSlider.setRange(0.0, 100.0, 0.1);\n    edgeSlider.setTextValueSuffix(" %");\n    harmonicMixSlider.setRange(0.0, 100.0, 0.1);\n    harmonicMixSlider.setTextValueSuffix(" %");
 
     addAndMakeVisible(frequencySlider);
     addAndMakeVisible(gainSlider);
     addAndMakeVisible(qSlider);
-    addAndMakeVisible(outputSlider);
+    addAndMakeVisible(outputSlider);\n    addAndMakeVisible(harmonicSlider);\n    addAndMakeVisible(warmthSlider);\n    addAndMakeVisible(edgeSlider);\n    addAndMakeVisible(harmonicMixSlider);
 
     const auto setupLabel = [this](
         juce::Label& label,
@@ -581,7 +582,7 @@ LaPautaEQProAudioProcessorEditor::LaPautaEQProAudioProcessorEditor(
     setupLabel(frequencyLabel, "FREQUENCY");
     setupLabel(gainLabel, "GAIN");
     setupLabel(qLabel, "Q");
-    setupLabel(outputLabel, "OUTPUT");
+    setupLabel(outputLabel, "OUTPUT");\n    setupLabel(harmonicLabel, "HARMONIC");\n    setupLabel(warmthLabel, "WARMTH / EVEN");\n    setupLabel(edgeLabel, "EDGE / ODD");\n    setupLabel(harmonicMixLabel, "HARMONIC MIX");
     setupLabel(filterTypeLabel, "FILTER TYPE");
 
     filterTypeBox.addItem("Disabled", 1);
@@ -607,7 +608,7 @@ LaPautaEQProAudioProcessorEditor::LaPautaEQProAudioProcessorEditor(
             juce::AudioProcessorValueTreeState::SliderAttachment>(
                 audioProcessor.parameters,
                 "OUTPUT",
-                outputSlider);
+                outputSlider);\n\n    harmonicAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(audioProcessor.parameters, "HARMONIC", harmonicSlider);\n    warmthAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(audioProcessor.parameters, "WARMTH", warmthSlider);\n    edgeAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(audioProcessor.parameters, "EDGE", edgeSlider);\n    harmonicMixAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(audioProcessor.parameters, "HARMONIC_MIX", harmonicMixSlider);
 
     selectBand(0);
     startTimerHz(30);
@@ -787,28 +788,36 @@ void LaPautaEQProAudioProcessorEditor::paint(
 
 void LaPautaEQProAudioProcessorEditor::resized()
 {
-    titleLabel.setBounds(22, 10, 260, 30);
-    subtitleLabel.setBounds(285, 17, 480, 20);
-
-    graph.setBounds(20, 65, 860, 285);
-
+    const int w = getWidth(), h = getHeight(), margin = 18;
+    titleLabel.setBounds(margin, 10, 260, 30);
+    subtitleLabel.setBounds(285, 17, juce::jmax(220, w - 310), 20);
+    const int graphTop = 65;
+    const int graphHeight = juce::jmax(220, static_cast<int>(h * 0.43f));
+    graph.setBounds(margin, graphTop, w - margin * 2, graphHeight);
+    const int bandY = graphTop + graphHeight + 12;
+    const int gap = 8, bandWidth = (w - margin * 2 - gap * 5) / 6;
     for (int i = 0; i < 6; ++i)
-    {
-        bandButtons[static_cast<size_t>(i)].setBounds(
-            22 + i * 94, 365, 86, 29);
-    }
-
-    frequencyLabel.setBounds(25, 405, 150, 20);
-    gainLabel.setBounds(190, 405, 130, 20);
-    qLabel.setBounds(345, 405, 100, 20);
-    filterTypeLabel.setBounds(475, 405, 180, 20);
-    outputLabel.setBounds(720, 405, 150, 20);
-
-    frequencySlider.setBounds(35, 423, 130, 105);
-    gainSlider.setBounds(190, 423, 130, 105);
-    qSlider.setBounds(345, 423, 100, 105);
-
-    filterTypeBox.setBounds(475, 445, 180, 32);
-
-    outputSlider.setBounds(725, 423, 140, 105);
+        bandButtons[static_cast<size_t>(i)].setBounds(margin + i * (bandWidth + gap), bandY, bandWidth, 28);
+    const int labelY = bandY + 39, knobY = labelY + 19;
+    const int knobH = juce::jmax(80, h - knobY - 12);
+    const int leftWidth = static_cast<int>(w * 0.58f), cell = leftWidth / 4;
+    frequencyLabel.setBounds(margin, labelY, cell, 18);
+    gainLabel.setBounds(margin + cell, labelY, cell, 18);
+    qLabel.setBounds(margin + cell * 2, labelY, cell, 18);
+    filterTypeLabel.setBounds(margin + cell * 3, labelY, cell, 18);
+    frequencySlider.setBounds(margin, knobY, cell, knobH);
+    gainSlider.setBounds(margin + cell, knobY, cell, knobH);
+    qSlider.setBounds(margin + cell * 2, knobY, cell, knobH);
+    filterTypeBox.setBounds(margin + cell * 3 + 6, knobY + 25, cell - 12, 32);
+    const int rx = margin + leftWidth, rw = w - rx - margin, rc = rw / 5;
+    outputLabel.setBounds(rx, labelY, rc, 18);
+    harmonicLabel.setBounds(rx + rc, labelY, rc, 18);
+    warmthLabel.setBounds(rx + rc * 2, labelY, rc, 18);
+    edgeLabel.setBounds(rx + rc * 3, labelY, rc, 18);
+    harmonicMixLabel.setBounds(rx + rc * 4, labelY, rc, 18);
+    outputSlider.setBounds(rx, knobY, rc, knobH);
+    harmonicSlider.setBounds(rx + rc, knobY, rc, knobH);
+    warmthSlider.setBounds(rx + rc * 2, knobY, rc, knobH);
+    edgeSlider.setBounds(rx + rc * 3, knobY, rc, knobH);
+    harmonicMixSlider.setBounds(rx + rc * 4, knobY, rc, knobH);
 }
