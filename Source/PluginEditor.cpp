@@ -544,7 +544,11 @@ LaPautaEQProAudioProcessorEditor::LaPautaEQProAudioProcessorEditor(
     styleSlider(frequencySlider);
     styleSlider(gainSlider);
     styleSlider(qSlider);
-    styleSlider(outputSlider);\n    styleSlider(harmonicSlider);\n    styleSlider(warmthSlider);\n    styleSlider(edgeSlider);\n    styleSlider(harmonicMixSlider);
+    styleSlider(outputSlider);
+    styleSlider(harmonicSlider);
+    styleSlider(warmthSlider);
+    styleSlider(edgeSlider);
+    styleSlider(harmonicMixSlider);
 
     frequencySlider.setRange(20.0, 20000.0, 1.0);
     frequencySlider.setSkewFactorFromMidPoint(1000.0);
@@ -560,12 +564,24 @@ LaPautaEQProAudioProcessorEditor::LaPautaEQProAudioProcessorEditor(
 
     outputSlider.setRange(-24.0, 12.0, 0.1);
     outputSlider.setNumDecimalPlacesToDisplay(1);
-    outputSlider.setTextValueSuffix(" dB");\n    harmonicSlider.setRange(0.0, 100.0, 0.1);\n    harmonicSlider.setTextValueSuffix(" %");\n    warmthSlider.setRange(0.0, 100.0, 0.1);\n    warmthSlider.setTextValueSuffix(" %");\n    edgeSlider.setRange(0.0, 100.0, 0.1);\n    edgeSlider.setTextValueSuffix(" %");\n    harmonicMixSlider.setRange(0.0, 100.0, 0.1);\n    harmonicMixSlider.setTextValueSuffix(" %");
+    outputSlider.setTextValueSuffix(" dB");
+    harmonicSlider.setRange(0.0, 100.0, 0.1);
+    harmonicSlider.setTextValueSuffix(" %");
+    warmthSlider.setRange(0.0, 100.0, 0.1);
+    warmthSlider.setTextValueSuffix(" %");
+    edgeSlider.setRange(0.0, 100.0, 0.1);
+    edgeSlider.setTextValueSuffix(" %");
+    harmonicMixSlider.setRange(0.0, 100.0, 0.1);
+    harmonicMixSlider.setTextValueSuffix(" %");
 
     addAndMakeVisible(frequencySlider);
     addAndMakeVisible(gainSlider);
     addAndMakeVisible(qSlider);
-    addAndMakeVisible(outputSlider);\n    addAndMakeVisible(harmonicSlider);\n    addAndMakeVisible(warmthSlider);\n    addAndMakeVisible(edgeSlider);\n    addAndMakeVisible(harmonicMixSlider);
+    addAndMakeVisible(outputSlider);
+    addAndMakeVisible(harmonicSlider);
+    addAndMakeVisible(warmthSlider);
+    addAndMakeVisible(edgeSlider);
+    addAndMakeVisible(harmonicMixSlider);
 
     const auto setupLabel = [this](
         juce::Label& label,
@@ -582,7 +598,11 @@ LaPautaEQProAudioProcessorEditor::LaPautaEQProAudioProcessorEditor(
     setupLabel(frequencyLabel, "FREQUENCY");
     setupLabel(gainLabel, "GAIN");
     setupLabel(qLabel, "Q");
-    setupLabel(outputLabel, "OUTPUT");\n    setupLabel(harmonicLabel, "HARMONIC");\n    setupLabel(warmthLabel, "WARMTH / EVEN");\n    setupLabel(edgeLabel, "EDGE / ODD");\n    setupLabel(harmonicMixLabel, "HARMONIC MIX");
+    setupLabel(outputLabel, "OUTPUT");
+    setupLabel(harmonicLabel, "HARMONIC");
+    setupLabel(warmthLabel, "WARMTH / EVEN");
+    setupLabel(edgeLabel, "EDGE / ODD");
+    setupLabel(harmonicMixLabel, "HARMONIC MIX");
     setupLabel(filterTypeLabel, "FILTER TYPE");
 
     filterTypeBox.addItem("Disabled", 1);
@@ -608,7 +628,12 @@ LaPautaEQProAudioProcessorEditor::LaPautaEQProAudioProcessorEditor(
             juce::AudioProcessorValueTreeState::SliderAttachment>(
                 audioProcessor.parameters,
                 "OUTPUT",
-                outputSlider);\n\n    harmonicAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(audioProcessor.parameters, "HARMONIC", harmonicSlider);\n    warmthAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(audioProcessor.parameters, "WARMTH", warmthSlider);\n    edgeAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(audioProcessor.parameters, "EDGE", edgeSlider);\n    harmonicMixAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(audioProcessor.parameters, "HARMONIC_MIX", harmonicMixSlider);
+                outputSlider);
+
+    harmonicAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(audioProcessor.parameters, "HARMONIC", harmonicSlider);
+    warmthAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(audioProcessor.parameters, "WARMTH", warmthSlider);
+    edgeAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(audioProcessor.parameters, "EDGE", edgeSlider);
+    harmonicMixAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(audioProcessor.parameters, "HARMONIC_MIX", harmonicMixSlider);
 
     selectBand(0);
     startTimerHz(30);
