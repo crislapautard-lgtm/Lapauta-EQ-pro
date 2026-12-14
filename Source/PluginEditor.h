@@ -67,14 +67,14 @@ private:
     juce::Slider frequencySlider;
     juce::Slider gainSlider;
     juce::Slider qSlider;
-    juce::Slider outputSlider;
+    juce::Slider outputSlider;\n    juce::Slider harmonicSlider, warmthSlider, edgeSlider, harmonicMixSlider;
 
     juce::ComboBox filterTypeBox;
 
     juce::Label frequencyLabel;
     juce::Label gainLabel;
     juce::Label qLabel;
-    juce::Label outputLabel;
+    juce::Label outputLabel;\n    juce::Label harmonicLabel, warmthLabel, edgeLabel, harmonicMixLabel;
     juce::Label filterTypeLabel;
 
     juce::Label titleLabel;
@@ -100,7 +100,7 @@ private:
         juce::AudioProcessorValueTreeState::ComboBoxAttachment>
         filterTypeAttachment;
 
-    int selectedBand = 0;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> harmonicAttachment;\n    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> warmthAttachment;\n    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> edgeAttachment;\n    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> harmonicMixAttachment;\n\n    int selectedBand = 0;
 
     void timerCallback() override;
 
