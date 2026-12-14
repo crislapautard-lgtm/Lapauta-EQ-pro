@@ -509,7 +509,7 @@ LaPautaEQProAudioProcessorEditor::LaPautaEQProAudioProcessorEditor(
     setResizable(true, true);
     setResizeLimits(820, 650, 1800, 1200);
 
-    titleLabel.setText("LA PAUTA EQ PRO", juce::dontSendNotification);
+    titleLabel.setText("LA PAUTA HARMONIEQ", juce::dontSendNotification);
     titleLabel.setFont(
         juce::Font(juce::FontOptions(22.0f).withStyle("Bold")));
     titleLabel.setColour(
@@ -517,7 +517,7 @@ LaPautaEQProAudioProcessorEditor::LaPautaEQProAudioProcessorEditor(
     addAndMakeVisible(titleLabel);
 
     subtitleLabel.setText(
-        "PARAMETRIC EQUALIZER  //  SIX BAND SURGICAL PROCESSING",
+        "PARAMETRIC EQ  //  HARMONIC EXCITER & MUSICAL COLOUR",
         juce::dontSendNotification);
     subtitleLabel.setFont(juce::FontOptions(10.0f));
     subtitleLabel.setColour(
